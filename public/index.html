@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohandas Event System — College Event & Registration Platform</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Mohandas</div>
+          <div class="brand-subtitle">Event System</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">◫</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="browse">
+          <span class="nav-icon">📅</span>
+          <span>Browse Events</span>
+        </button>
+        <button class="nav-item" data-view="registrations">
+          <span class="nav-icon">👥</span>
+          <span>My Registrations</span>
+        </button>
+        <button class="nav-item hidden" data-view="organizer" id="navOrganizer">
+          <span class="nav-icon">🛠</span>
+          <span>Organizer Console</span>
+        </button>
+        <button class="nav-item hidden" data-view="admin" id="navAdmin">
+          <span class="nav-icon">🛡</span>
+          <span>Admin Users</span>
+        </button>
+        <button class="nav-item" data-view="api">
+          <span class="nav-icon">⚡</span>
+          <span>API Explorer</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip" id="userChip">
+          <div class="user-avatar" id="userAvatar">GK</div>
+          <div class="user-meta">
+            <div class="user-name" id="userName">Guest Visitor</div>
+            <div class="user-role" id="userRole">Not signed in</div>
+          </div>
+          <button class="icon-btn" id="authActionBtn" title="Sign In / Switch Account">⇄</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">Student Dashboard</h1>
+          <p class="page-subtitle" id="pageSubtitle">
+            Welcome! Manage your campus events, registrations, and activities.
+          </p>
+        </div>
+        <div class="topbar-actions">
+          <div class="demo-pills" id="quickRoleBar">
+            <span class="demo-label">Quick Demo:</span>
+            <button class="pill-btn" data-demo="student">Student</button>
+            <button class="pill-btn" data-demo="organizer">Organizer</button>
+            <button class="pill-btn" data-demo="admin">Admin</button>
+          </div>
+          <button class="btn btn-primary" id="openAuthModalBtn">Sign In / Register</button>
+        </div>
+      </header>
+
+      <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+      <!-- VIEW: DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Registered Events</div>
+              <div class="kpi-value" id="kpiRegistered">0</div>
+            </div>
+            <div class="kpi-icon kpi-blue">📅</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Completed Events</div>
+              <div class="kpi-value" id="kpiCompleted">0</div>
+            </div>
+            <div class="kpi-icon kpi-green">🏆</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Learning Hours</div>
+              <div class="kpi-value" id="kpiHours">0h</div>
+            </div>
+            <div class="kpi-icon kpi-amber">📖</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Certificates</div>
+              <div class="kpi-value" id="kpiCerts">0</div>
+            </div>
+            <div class="kpi-icon kpi-purple">★</div>
+          </div>
+        </div>
+
+        <div class="hero-banner">
+          <div class="hero-content">
+            <h2>Discover Amazing Events!</h2>
+            <p>Expand your knowledge, build skills, and connect with fellow students across campus.</p>
+            <div class="hero-badges">
+              <span class="hero-pill" id="heroUpcomingCount">Upcoming Events Open</span>
+              <span class="hero-pill">⚡ Live Seat Tracking</span>
+            </div>
+          </div>
+          <div class="hero-emblem" aria-hidden="true">⚡</div>
+        </div>
+
+        <div class="section-header">
+          <h3>📅 Featured Upcoming Events</h3>
+          <button class="link-btn" id="viewAllEventsBtn">View all events →</button>
+        </div>
+        <div class="events-list" id="featuredEventsList"></div>
+      </section>
+
+      <!-- VIEW: BROWSE EVENTS -->
+      <section class="view" id="view-browse">
+        <div class="filter-bar">
+          <input type="text" id="searchInput" class="input" placeholder="Search events by title, keyword, or tag..." />
+          <select id="categoryFilter" class="input">
+            <option value="all">All Categories</option>
+            <option value="Technology">Technology</option>
+            <option value="Cultural">Cultural</option>
+            <option value="Workshop">Workshop</option>
+            <option value="Business">Business</option>
+            <option value="Academic">Academic</option>
+            <option value="Sports">Sports</option>
+          </select>
+          <input type="date" id="dateFilter" class="input" title="Filter by exact event date" />
+          <div class="segmented" id="timeframeTabs">
+            <button class="seg-btn active" data-timeframe="upcoming">Upcoming</button>
+            <button class="seg-btn" data-timeframe="past">Past</button>
+            <button class="seg-btn" data-timeframe="all">All</button>
+          </div>
+          <button class="btn btn-secondary" id="clearFiltersBtn">Reset</button>
+        </div>
+        <div class="events-list" id="browseEventsList"></div>
+      </section>
+
+      <!-- VIEW: MY REGISTRATIONS -->
+      <section class="view" id="view-registrations">
+        <div class="section-header">
+          <h3>My Event Registrations</h3>
+          <label class="checkbox-label">
+            <input type="checkbox" id="includeCancelledCheckbox" />
+            Show cancelled registrations
+          </label>
+        </div>
+        <div id="myRegistrationsList" class="events-list"></div>
+      </section>
+
+      <!-- VIEW: ORGANIZER CONSOLE -->
+      <section class="view" id="view-organizer">
+        <div class="kpi-grid" id="organizerKpiGrid">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Managed Events</div>
+              <div class="kpi-value" id="orgTotalEvents">0</div>
+            </div>
+            <div class="kpi-icon kpi-blue">📋</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Upcoming Events</div>
+              <div class="kpi-value" id="orgUpcomingEvents">0</div>
+            </div>
+            <div class="kpi-icon kpi-green">🚀</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Total Registrations</div>
+              <div class="kpi-value" id="orgTotalRegs">0</div>
+            </div>
+            <div class="kpi-icon kpi-purple">👥</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Available Seats</div>
+              <div class="kpi-value" id="orgAvailableSeats">0</div>
+            </div>
+            <div class="kpi-icon kpi-amber">💺</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-header">
+            <h3 id="eventFormHeading">Create New Event</h3>
+            <button class="btn btn-secondary hidden" id="cancelEditBtn">Cancel Edit</button>
+          </div>
+          <form id="eventForm" class="form-grid">
+            <input type="hidden" id="editEventId" />
+            <div class="field">
+              <label for="evTitle">Event Title *</label>
+              <input id="evTitle" class="input" required placeholder="e.g. Robotics Hackathon 2026" />
+            </div>
+            <div class="field">
+              <label for="evCategory">Category *</label>
+              <select id="evCategory" class="input">
+                <option value="Technology">Technology</option>
+                <option value="Cultural">Cultural</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Business">Business</option>
+                <option value="Academic">Academic</option>
+                <option value="Sports">Sports</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="evVenue">Venue *</label>
+              <input id="evVenue" class="input" required placeholder="e.g. Main Auditorium" />
+            </div>
+            <div class="field">
+              <label for="evCapacity">Maximum Capacity *</label>
+              <input id="evCapacity" type="number" min="1" max="100000" class="input" required value="60" />
+            </div>
+            <div class="field">
+              <label for="evDate">Event Date & Time *</label>
+              <input id="evDate" type="datetime-local" class="input" required />
+            </div>
+            <div class="field">
+              <label for="evDeadline">Registration Deadline *</label>
+              <input id="evDeadline" type="datetime-local" class="input" required />
+            </div>
+            <div class="field">
+              <label for="evLevel">Level</label>
+              <select id="evLevel" class="input">
+                <option value="All Levels">All Levels</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="evTags">Tags (comma-separated)</label>
+              <input id="evTags" class="input" placeholder="AI, Robotics, Hardware" />
+            </div>
+            <div class="field field-full">
+              <label for="evDesc">Description *</label>
+              <textarea id="evDesc" class="input" rows="3" required placeholder="Detailed event agenda and prerequisites..."></textarea>
+            </div>
+            <div class="field-full form-actions">
+              <button type="submit" class="btn btn-primary" id="eventSubmitBtn">Create Event</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="section-header">
+            <h3>Managed Events & Registration Tracking</h3>
+          </div>
+          <div id="organizerEventsList" class="events-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: ADMIN USERS -->
+      <section class="view" id="view-admin">
+        <div class="panel">
+          <h3>Create User Account</h3>
+          <form id="adminUserForm" class="form-grid">
+            <div class="field">
+              <label for="admName">Full Name *</label>
+              <input id="admName" class="input" required placeholder="Dr. Alan Turing" />
+            </div>
+            <div class="field">
+              <label for="admEmail">Email *</label>
+              <input id="admEmail" type="email" class="input" required placeholder="alan@mohandas.edu" />
+            </div>
+            <div class="field">
+              <label for="admPassword">Password *</label>
+              <input id="admPassword" type="password" class="input" required minlength="6" placeholder="Minimum 6 chars" />
+            </div>
+            <div class="field">
+              <label for="admRole">Role *</label>
+              <select id="admRole" class="input">
+                <option value="organizer">Organizer</option>
+                <option value="student">Student</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="field-full form-actions">
+              <button type="submit" class="btn btn-primary">Create User</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Campus Accounts</h3>
+          <div id="adminUsersTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: API EXPLORER -->
+      <section class="view" id="view-api">
+        <div class="panel">
+          <div class="section-header">
+            <h3>REST API Endpoints Reference</h3>
+            <button class="btn btn-secondary" id="testHealthBtn">Ping /api/health</button>
+          </div>
+          <p class="muted">
+            All protected routes require <code>Authorization: Bearer &lt;JWT&gt;</code>. Passwords are hashed with <code>bcrypt</code>.
+          </p>
+          <div id="apiDocsTable" class="table-wrap"></div>
+          <pre id="apiResponsePreview" class="code-preview hidden"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Sign In to Mohandas Event System</h3>
+        <button class="icon-btn" id="closeAuthModal">✕</button>
+      </div>
+      <div class="segmented modal-tabs">
+        <button class="seg-btn active" data-auth-tab="login">Sign In</button>
+        <button class="seg-btn" data-auth-tab="register">Register Student</button>
+      </div>
+
+      <form id="loginForm" class="stack-form">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" class="input" required placeholder="you@mohandas.edu" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" class="input" required placeholder="Password123!" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <form id="registerForm" class="stack-form hidden">
+        <div class="field">
+          <label for="regName">Full Name</label>
+          <input id="regName" class="input" required placeholder="Your Name" />
+        </div>
+        <div class="field">
+          <label for="regEmail">College Email</label>
+          <input id="regEmail" type="email" class="input" required placeholder="student@mohandas.edu" />
+        </div>
+        <div class="field">
+          <label for="regDepartment">Department</label>
+          <input id="regDepartment" class="input" value="Computer Science" />
+        </div>
+        <div class="field">
+          <label for="regPassword">Password (min 6 chars)</label>
+          <input id="regPassword" type="password" class="input" required minlength="6" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Student Account</button>
+      </form>
+
+      <div class="demo-credentials">
+        <div class="demo-title">Seeded Demo Credentials (Password: <code>Password123!</code>)</div>
+        <div class="demo-grid">
+          <button class="pill-btn" data-demo="student">Student: gandharvkrishna94@mohandas.edu</button>
+          <button class="pill-btn" data-demo="organizer">Organizer: sarah.johnson@mohandas.edu</button>
+          <button class="pill-btn" data-demo="cultural">Organizer 2: cultural@mohandas.edu</button>
+          <button class="pill-btn" data-demo="admin">Admin: admin@mohandas.edu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ATTENDEES MODAL -->
+  <div class="modal-backdrop hidden" id="attendeesModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="attendeesModalTitle">Event Attendees</h3>
+          <p class="muted" id="attendeesModalMeta"></p>
+        </div>
+        <button class="icon-btn" id="closeAttendeesModal">✕</button>
+      </div>
+      <div class="attendee-toolbar">
+        <input id="attendeeSearchInput" class="input" placeholder="Search registered students by name or email..." />
+      </div>
+      <div id="attendeesListWrap" class="table-wrap"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
