@@ -117,8 +117,9 @@ function createApp(options = {}) {
   return app;
 }
 
-module.exports = {
-  createApp,
-  ensureInitialized,
-  resetInitForTests,
-};
+const defaultApp = createApp();
+defaultApp.createApp = createApp;
+defaultApp.ensureInitialized = ensureInitialized;
+defaultApp.resetInitForTests = resetInitForTests;
+
+module.exports = defaultApp;
